@@ -1855,8 +1855,22 @@ body {
   }
 
   // plugin/src/ui/parent-message.ts
+  var MAX_FRAME_DEPTH = 16;
   function isMessageFromParent(event) {
-    return event.source === window.parent;
+    const source = event.source;
+    if (source === null) return true;
+    if (source === window.parent) return true;
+    try {
+      let w = source;
+      for (let depth = 0; depth < MAX_FRAME_DEPTH; depth += 1) {
+        if (w === window) return false;
+        if (w.parent === w) return true;
+        w = w.parent;
+      }
+    } catch {
+      return false;
+    }
+    return false;
   }
 
   // plugin/src/ui/panel-ui.ts
@@ -1873,7 +1887,7 @@ body {
   var syncBadge = el("fga-sync-badge");
   var activityView = new ActivityView(el("fga-failure-count"));
   var thinkingOrb = mountThinkingOrb(orbHost);
-  var BUILD_LINE = `v${BRIDGE_VERSION} \xB7 ${true ? "6652d06" : "dev"}`;
+  var BUILD_LINE = `v${BRIDGE_VERSION} \xB7 ${true ? "54eda8a" : "dev"}`;
   var SYNC_RESULT_HOLD_MS = 4e3;
   var payload = null;
   var hadConnection = false;
