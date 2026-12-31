@@ -1310,7 +1310,7 @@ describe('daemon harness — EDIT_FEED routes through the binding index, never t
     // Issue #7 (backlog 5.6): staging now roots at the cwd-independent unbound-root
     // scratch dir, never `scratchDir`/`FIGMA_AGENT_CHANGES_DIR` itself.
     const stagingPath = join(scratchDir, 'unbound-root', 'changes', 'unbound', `${slug}.jsonl`);
-    // The broker's own cwd-derived default — a Platform DS edit landing HERE (VSF-PCP's
+    // The broker's own cwd-derived default — a Platform DS edit landing HERE (an enterprise client's
     // tree, in the real live-traced incident) is the exact misattribution 5.7 fixes.
     const cwdDefaultPath = join(scratchDir, 'changes', `${slug}.jsonl`);
 

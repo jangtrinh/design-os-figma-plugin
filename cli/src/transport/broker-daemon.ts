@@ -2447,7 +2447,7 @@ export async function runBrokerDaemon(options?: BrokerDaemonOptions): Promise<vo
         // Backlog 5.7 fold-in — SAME binding-aware routing as DOC_CHANGE just above (this
         // branch used to go straight to `editFeedPath`'s cwd-derived default, ignoring the
         // binding index entirely — a live-traced misattribution: a Platform DS edit landed
-        // in VSF-PCP's tree because the broker happened to spawn there). `handleProjectBind`
+        // in an enterprise client's tree because the broker happened to spawn there). `handleProjectBind`
         // migrates whatever staged in once this identity gets bound.
         //
         // Stage-4 fix round (minor 10) — ONE identity source for the routing decision:

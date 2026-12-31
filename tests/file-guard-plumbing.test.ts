@@ -22,8 +22,8 @@ describe('makeRequestFrame — expectedFile omission (byte-identical to a pre-fl
   });
 
   it('a real expectedFile is included', () => {
-    const frame = makeRequestFrame('id1', 'STATUS', {}, undefined, 'VSF - PCP');
-    expect(frame.expectedFile).toBe('VSF - PCP');
+    const frame = makeRequestFrame('id1', 'STATUS', {}, undefined, 'Enterprise - Client');
+    expect(frame.expectedFile).toBe('Enterprise - Client');
   });
 });
 

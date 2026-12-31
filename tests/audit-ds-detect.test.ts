@@ -1,5 +1,5 @@
 // Pure detect-core tests for the DS-hygiene audit (v2). Fixtures take their SHAPE from the
-// real VSF ground truth but are hand-written here — the detector never needs a live Figma.
+// real enterprise-file ground truth but are hand-written here — the detector never needs a live Figma.
 // One `it` per detector, plus segmentation, sort, summary and counts pass-through.
 import { describe, it, expect } from 'vitest';
 import { detectAudit, type AuditReport } from '../cli/src/commands/audit-ds-detect.ts';
@@ -58,7 +58,7 @@ function makeFacts(
   const sets = components.filter((c) => c.type === 'COMPONENT_SET').length;
   return {
     schema: 2,
-    file: { fileName: 'VSF - PCP', pages, skippedPages },
+    file: { fileName: 'Enterprise - Client', pages, skippedPages },
     components,
     usage: { byMainId: usage.byMainId ?? {}, pagesById: usage.pagesById ?? {}, unresolved: usage.unresolved ?? 0 },
     counts: {

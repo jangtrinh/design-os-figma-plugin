@@ -179,7 +179,7 @@ async function main(): Promise<void> {
   // `--file` with no value parses as boolean true and str() then returns undefined
   // (arg-parse.ts:27-34) — a typo would run UNGUARDED, so refuse instead.
   if (args.bool('file') && (args.str('file') ?? '').trim() === '') {
-    printErrorJson(new CliError('E_INVALID_ARGS', '--file needs a file name, e.g. --file "VSF - PCP"'));
+    printErrorJson(new CliError('E_INVALID_ARGS', '--file needs a file name, e.g. --file "Enterprise - Client"'));
   }
   // Same empty-value guard as --file, for the same reason: a typo'd --instance with no value
   // must never fall through to "unrestricted routing".

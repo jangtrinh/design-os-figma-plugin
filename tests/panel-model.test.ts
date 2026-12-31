@@ -238,7 +238,7 @@ describe('idle-commit prompt labels (spec 004 P4)', () => {
     expect(syncResultLabel(false, '   ')).toBe('Sync failed — failed');
   });
   it('syncResultLabel — unbound renders the bind command bare, not under a failure verdict', () => {
-    const summary = 'No project bound for "VSF - PCP" — run: figma-agent bind --file "VSF - PCP" --dir <project>';
+    const summary = 'No project bound for "Enterprise - Client" — run: figma-agent bind --file "Enterprise - Client" --dir <project>';
     expect(syncResultLabel(false, summary, true, true)).toBe(summary);
     expect(syncResultLabel(false, summary, true, true)).not.toContain('Sync failed');
   });
@@ -250,31 +250,31 @@ describe('idle-commit prompt labels (spec 004 P4)', () => {
 });
 describe('syncStartSentence — the pending Activity row (task #145)', () => {
   it('manual click names the file and what is about to happen', () => {
-    expect(syncStartSentence('manual', 'VSF - PCP')).toBe('Sync started — checking VSF - PCP for pending Figma changes to apply');
+    expect(syncStartSentence('manual', 'Enterprise - Client')).toBe('Sync started — checking Enterprise - Client for pending Figma changes to apply');
   });
   it('auto (backlog 4.4 P3, not yet triggered anywhere) has its own distinct wording', () => {
-    expect(syncStartSentence('auto', 'VSF - PCP')).toBe('Auto-sync started — VSF - PCP went idle, applying its pending changes');
+    expect(syncStartSentence('auto', 'Enterprise - Client')).toBe('Auto-sync started — Enterprise - Client went idle, applying its pending changes');
     expect(syncStartSentence('auto', 'X')).not.toBe(syncStartSentence('manual', 'X'));
   });
 });
 describe('syncResultSentence — the resolved Activity row, three required cases (task #145)', () => {
   it('success carries the KERNEL SUMMARY verbatim, never collapsing to a bare "Synced"', () => {
-    const s = syncResultSentence(true, '3 added, 1 updated, 2 deprecated', true, false, 'VSF - PCP');
-    expect(s).toBe('Synced VSF - PCP — 3 added, 1 updated, 2 deprecated');
+    const s = syncResultSentence(true, '3 added, 1 updated, 2 deprecated', true, false, 'Enterprise - Client');
+    expect(s).toBe('Synced Enterprise - Client — 3 added, 1 updated, 2 deprecated');
     expect(s).not.toBe('Synced'); // the exact regression this field exists to stop
   });
   it('success with nothing landed says so, distinct from a real sync', () => {
-    expect(syncResultSentence(true, 'every new component still pending re-ingest', false, false, 'VSF - PCP'))
-      .toBe('Nothing synced for VSF - PCP — every new component still pending re-ingest');
+    expect(syncResultSentence(true, 'every new component still pending re-ingest', false, false, 'Enterprise - Client'))
+      .toBe('Nothing synced for Enterprise - Client — every new component still pending re-ingest');
   });
   it('failure carries the REASON, never collapsing to a bare "Reconcile failed"', () => {
-    const s = syncResultSentence(false, 'ui not runnable', true, false, 'VSF - PCP');
-    expect(s).toBe('Sync failed for VSF - PCP — ui not runnable');
+    const s = syncResultSentence(false, 'ui not runnable', true, false, 'Enterprise - Client');
+    expect(s).toBe('Sync failed for Enterprise - Client — ui not runnable');
     expect(s).not.toBe('Reconcile failed');
   });
   it('unbound passes syncResultLabel\'s own bare message through UNWRAPPED (never "Sync failed for…")', () => {
-    const summary = 'No project bound for "VSF - PCP" — run: figma-agent bind --file "VSF - PCP" --dir <project>';
-    const s = syncResultSentence(false, summary, true, true, 'VSF - PCP');
+    const summary = 'No project bound for "Enterprise - Client" — run: figma-agent bind --file "Enterprise - Client" --dir <project>';
+    const s = syncResultSentence(false, summary, true, true, 'Enterprise - Client');
     expect(s).toBe(summary);
     expect(s).not.toContain('Sync failed');
   });

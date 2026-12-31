@@ -59,10 +59,10 @@ describe('printErrorJson', () => {
   });
 
   it('fileContext is attached alongside the error object when given', () => {
-    const { out } = captureExit(() => printErrorJson(new CliError('E_NO_PLUGIN', 'x'), { fileName: 'VSF - PCP' }));
+    const { out } = captureExit(() => printErrorJson(new CliError('E_NO_PLUGIN', 'x'), { fileName: 'Enterprise - Client' }));
     expect(JSON.parse(out)).toEqual({
       error: { code: 'E_NO_PLUGIN', message: 'x' },
-      fileContext: { fileName: 'VSF - PCP' },
+      fileContext: { fileName: 'Enterprise - Client' },
     });
   });
 

@@ -54,7 +54,7 @@ describe('editFeedDir / editFeedPath — shares the change-log base dir + env ov
   });
 
   it('slugs by fileName when fileKey is absent', () => {
-    expect(editFeedPath(null, 'VSF - PCP')).toBe(join(dir, EDIT_FEED_DIRNAME, 'vsf-pcp.jsonl'));
+    expect(editFeedPath(null, 'Enterprise - Client')).toBe(join(dir, EDIT_FEED_DIRNAME, 'enterprise-client.jsonl'));
   });
 
   it('falls back to "unknown" when neither fileKey nor fileName is usable', () => {
@@ -171,40 +171,40 @@ describe('appendEditFrames — one JSONL line per edit, own schema version', () 
 // never falls into the broker's own cwd-derived default for a file with a REAL binding.
 describe('editFeedPathForIdentity — rooted at an explicit project, not the broker cwd', () => {
   it('joins <projectDir>/design/changes/<identity>.jsonl', () => {
-    expect(editFeedPathForIdentity('/tmp/some-project', 'vsf-pcp')).toBe(
-      join('/tmp/some-project', 'design', EDIT_FEED_DIRNAME, 'vsf-pcp.jsonl'),
+    expect(editFeedPathForIdentity('/tmp/some-project', 'enterprise-client')).toBe(
+      join('/tmp/some-project', 'design', EDIT_FEED_DIRNAME, 'enterprise-client.jsonl'),
     );
   });
 
   it('never reads changeLogDir()/FIGMA_AGENT_CHANGES_DIR — projectDir is the sole root', () => {
     // `dir` (FIGMA_AGENT_CHANGES_DIR) is set in beforeEach; a DIFFERENT explicit project
     // dir must produce a path that does NOT live under it.
-    const path = editFeedPathForIdentity('/tmp/other-project', 'vsf-pcp');
+    const path = editFeedPathForIdentity('/tmp/other-project', 'enterprise-client');
     expect(path.startsWith(dir)).toBe(false);
   });
 });
 
 describe('unboundEditStagingPath — mirrors change-log.ts\'s unboundStagingPath contract', () => {
   it('lives under <unboundStagingRoot()>/changes/unbound/, its OWN subdir (never DOC_CHANGE\'s unbound/), never under changeLogDir()', () => {
-    expect(unboundEditStagingPath('vsf-pcp')).toBe(
-      join(unboundStagingRoot(), EDIT_FEED_DIRNAME, EDIT_FEED_UNBOUND_STAGING_DIRNAME, 'vsf-pcp.jsonl'),
+    expect(unboundEditStagingPath('enterprise-client')).toBe(
+      join(unboundStagingRoot(), EDIT_FEED_DIRNAME, EDIT_FEED_UNBOUND_STAGING_DIRNAME, 'enterprise-client.jsonl'),
     );
-    expect(unboundEditStagingPath('vsf-pcp').startsWith(dir)).toBe(false);
+    expect(unboundEditStagingPath('enterprise-client').startsWith(dir)).toBe(false);
   });
 
   it('is a DIFFERENT path from change-log.ts\'s own unbound staging for the same slug', () => {
     // Never let an EditFrame and a ChangeFrame collide in the same staging file — proven
     // structurally (different subdir), not just by convention/comment.
-    const editStaging = unboundEditStagingPath('vsf-pcp');
+    const editStaging = unboundEditStagingPath('enterprise-client');
     expect(editStaging).toContain(`${EDIT_FEED_DIRNAME}/${EDIT_FEED_UNBOUND_STAGING_DIRNAME}`);
   });
 });
 
 describe('migrateStagedChanges reused as-is for the edit feed (schema-agnostic raw-line copy)', () => {
   it('migrates staged EditFrame lines into the bound project\'s own edit feed, idempotently', () => {
-    const staging = unboundEditStagingPath('vsf-pcp');
-    const bound = editFeedPathForIdentity(join(dir, 'bound-project'), 'vsf-pcp');
-    appendEditFrames(staging, [edit({ nodeId: 'a' })], { fileKey: null, fileName: 'VSF - PCP', source: 'live' }, 1);
+    const staging = unboundEditStagingPath('enterprise-client');
+    const bound = editFeedPathForIdentity(join(dir, 'bound-project'), 'enterprise-client');
+    appendEditFrames(staging, [edit({ nodeId: 'a' })], { fileKey: null, fileName: 'Enterprise - Client', source: 'live' }, 1);
 
     expect(migrateStagedChanges(staging, bound)).toBe(1);
     expect(readLines(bound)).toHaveLength(1);
@@ -223,14 +223,14 @@ describe('migrateStagedChanges reused as-is for the edit feed (schema-agnostic r
 
 describe('migrateLegacyUnboundEdits — issue #7 (backlog 5.6) one-time startup migration', () => {
   it('migrates a file staged at the OLD (editFeedDir()-rooted) location to the new root', () => {
-    const legacyFile = join(dir, EDIT_FEED_DIRNAME, EDIT_FEED_UNBOUND_STAGING_DIRNAME, 'vsf-pcp.jsonl');
+    const legacyFile = join(dir, EDIT_FEED_DIRNAME, EDIT_FEED_UNBOUND_STAGING_DIRNAME, 'enterprise-client.jsonl');
     mkdirSync(join(dir, EDIT_FEED_DIRNAME, EDIT_FEED_UNBOUND_STAGING_DIRNAME), { recursive: true });
     writeFileSync(legacyFile, `${JSON.stringify({ nodeId: 'a' })}\n`, 'utf8');
 
     const migratedFiles = migrateLegacyUnboundEdits();
     expect(migratedFiles).toBe(1);
     expect(existsSync(legacyFile)).toBe(false);
-    const newPath = unboundEditStagingPath('vsf-pcp');
+    const newPath = unboundEditStagingPath('enterprise-client');
     expect(existsSync(newPath)).toBe(true);
     expect(readFileSync(newPath, 'utf8').trim()).toBe(JSON.stringify({ nodeId: 'a' }));
   });

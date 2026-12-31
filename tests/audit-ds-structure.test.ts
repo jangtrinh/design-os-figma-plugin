@@ -62,13 +62,13 @@ describe('classifyAll', () => {
     const masters = [
       ...library,
       iconSet,
-      // LONE vector-only primitives (live VSF finding: Separator/Switch/StatusDot/Logo are
+      // LONE vector-only primitives (live enterprise-file finding: Separator/Switch/StatusDot/Logo are
       // text-free BY DESIGN) — no big family ⇒ ds, they keep their detector coverage.
       vectorMaster('sep', 'Separator'),
       vectorMaster('star', 'user-star'),
       // viewport size → screen
       comp({ id: 's2', name: 'Board', width: 1200, height: 800 }),
-      // a section literally named 'Screen' does NOT make a screen — on the real VSF file that
+      // a section literally named 'Screen' does NOT make a screen — on the real enterprise file that
       // section held true DS masters (Component 208 uses, Table status 151); size is the signal.
       comp({ id: 's1', name: 'Table status', section: 'Screen', units: [textUnit('su', 'Home')] }),
       // text-bearing → ds

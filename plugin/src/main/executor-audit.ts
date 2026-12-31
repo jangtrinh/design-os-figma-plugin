@@ -37,7 +37,7 @@ function countUnboundPaints(node: SceneNode, field: 'fills' | 'strokes'): number
 }
 
 /** Doc-wide instance count for a SET's variant child — feature-detected + guarded.
- *  Called ONLY for variant children (≈291 on VSF), NEVER for standalone masters (the
+ *  Called ONLY for variant children (≈291 on one enterprise file), NEVER for standalone masters (the
  *  1469 icons would each pay a getInstancesAsync round-trip for nothing). null = the API
  *  is unavailable or the call threw → the detector treats it as "unknown", never "dead". */
 async function getInstancesAsyncLength(node: SceneNode): Promise<number | null> {

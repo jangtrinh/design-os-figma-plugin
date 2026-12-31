@@ -14,7 +14,7 @@ describe('resolveRouteFilter — precedence', () => {
   });
 
   it('--instance + --file both set → instance wins (highest precedence)', () => {
-    expect(resolveRouteFilter('VSF - PCP', undefined, 'p_3_1712345')).toEqual({
+    expect(resolveRouteFilter('Enterprise - Client', undefined, 'p_3_1712345')).toEqual({
       value: 'p_3_1712345', exact: true, source: 'flag', kind: 'instance',
     });
   });
@@ -26,19 +26,19 @@ describe('resolveRouteFilter — precedence', () => {
   });
 
   it('--instance + --file + env all set → instance wins over everything', () => {
-    expect(resolveRouteFilter('VSF - PCP', 'design', 'p_3_1712345')).toEqual({
+    expect(resolveRouteFilter('Enterprise - Client', 'design', 'p_3_1712345')).toEqual({
       value: 'p_3_1712345', exact: true, source: 'flag', kind: 'instance',
     });
   });
 
   it('a whitespace-only --instance is treated as unset — falls through to --file', () => {
-    expect(resolveRouteFilter('VSF - PCP', 'design', '   ')).toEqual({
-      value: 'VSF - PCP', exact: true, source: 'flag', kind: 'name',
+    expect(resolveRouteFilter('Enterprise - Client', 'design', '   ')).toEqual({
+      value: 'Enterprise - Client', exact: true, source: 'flag', kind: 'name',
     });
   });
 
   it('--file set + env set (no --instance) → --file wins, exact, kind:name', () => {
-    expect(resolveRouteFilter('VSF - PCP', 'design')).toEqual({ value: 'VSF - PCP', exact: true, source: 'flag', kind: 'name' });
+    expect(resolveRouteFilter('Enterprise - Client', 'design')).toEqual({ value: 'Enterprise - Client', exact: true, source: 'flag', kind: 'name' });
   });
 
   it('only env set → env, substring, kind:name', () => {
@@ -77,8 +77,8 @@ describe('resolveRouteFilter — the runtime target pin (#35 P2)', () => {
   });
 
   it('--file set alongside a pin → --file still wins (per-request always overrides)', () => {
-    expect(resolveRouteFilter('VSF - PCP', undefined, undefined, 'p_7_1712999')).toEqual({
-      value: 'VSF - PCP', exact: true, source: 'flag', kind: 'name',
+    expect(resolveRouteFilter('Enterprise - Client', undefined, undefined, 'p_7_1712999')).toEqual({
+      value: 'Enterprise - Client', exact: true, source: 'flag', kind: 'name',
     });
   });
 
@@ -126,7 +126,7 @@ describe('pinDisconnected — Law 1: a dead pin refuses, never falls through (#3
   });
 
   it('pin set and NOT live, but --file overrides it → never disconnected', () => {
-    expect(pinDisconnected('VSF - PCP', undefined, 'p_7_1712999', false)).toBe(false);
+    expect(pinDisconnected('Enterprise - Client', undefined, 'p_7_1712999', false)).toBe(false);
   });
 
   it('a whitespace-only pin is treated as unset — never disconnected', () => {
@@ -144,7 +144,7 @@ describe('fileMatches', () => {
   });
 
   it('exact mode trims and lowercases both sides', () => {
-    expect(fileMatches('VSF - PCP', ' vsf - pcp ', true)).toBe(true);
+    expect(fileMatches('Enterprise - Client', ' enterprise - client ', true)).toBe(true);
   });
 
   it('null/undefined actual never matches', () => {

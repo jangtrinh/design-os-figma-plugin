@@ -77,7 +77,7 @@ Every entry: real incident → symptom → fix. Written for `exec-js` (design:os
 - **Language/copy sweeps need the FULL regex including UPPERCASE diacritics** — ALL-CAPS Vietnamese headers passed lowercase-only regexes for weeks. Generalize: any content-audit regex must cover the full case/diacritic space of the target language.
 - **Non-current-page findAll is slow (5–7s) and can time out** — single-pass sweeps, `findAllWithCriteria`, or an indexed scan; never nested per-node findAll loops.
 
-## Class G — Added 2026-09-03 (VSF-PCP MCP Gateway / LLM Routing / IAM Agent tools campaign)
+## Class G — Added 2026-09-03 (an enterprise client campaign)
 
 - **`combineAsVariants` halves FILL-sized variants** — a frame with `layoutSizingHorizontal='FILL'` becomes a FILL child of the new set's auto-layout and shrinks to 1/N. Pin `FIXED` + explicit width on every variant BEFORE combining; inputs must already be COMPONENTs (`createComponentFromNode` first).
 - **`resetOverrides()` on a table cell / KeyValue also resets sizing to the master's** (FILL → master width) — re-apply `layoutSizingHorizontal='FILL'` after every reset; and cells lifted from a donor screen usually carry typography overrides you cannot see in a PNG (text 20h vs 17h) — reset all cells of a lifted table, then re-set props.

@@ -165,12 +165,12 @@ describe('awaitPluginAdmission — bounded wait with an injected hello reader', 
   it('a plugin that never comes → E_NO_PLUGIN naming the bound and the --no-wait opt-out', async () => {
     let now = 0;
     await expect(awaitPluginAdmission({
-      port: 1, timeoutMs: 1_000, pollIntervalMs: 100, fileFilter: 'VSF - PCP',
+      port: 1, timeoutMs: 1_000, pollIntervalMs: 100, fileFilter: 'Enterprise - Client',
       now: () => now, sleep: async (ms) => { now += ms; },
       fetchHello: async () => ({ plugins: [] }),
     })).rejects.toMatchObject({
       code: 'E_NO_PLUGIN',
-      message: expect.stringMatching(/VSF - PCP.*1s.*--no-wait/s),
+      message: expect.stringMatching(/Enterprise - Client.*1s.*--no-wait/s),
     });
   });
 
@@ -192,21 +192,21 @@ describe('awaitPluginAdmission — bounded wait with an injected hello reader', 
   // The wait must use the broker's OWN dispatch comparison (shared/file-match.ts, exact):
   // a looser match would let the wait pass for a plugin the broker then refuses to route
   // to — E_FILE_KEY_UNAVAILABLE, the exact error this feature exists to remove.
-  it('--file "VSF PCP" is NOT satisfied by a plugin named "VSF - PCP" (dispatch would not route to it)', async () => {
+  it('--file "Enterprise Client" is NOT satisfied by a plugin named "Enterprise - Client" (dispatch would not route to it)', async () => {
     let now = 0;
     await expect(awaitPluginAdmission({
-      port: 1, timeoutMs: 1_000, pollIntervalMs: 100, fileFilter: 'VSF PCP',
+      port: 1, timeoutMs: 1_000, pollIntervalMs: 100, fileFilter: 'Enterprise Client',
       now: () => now, sleep: async (ms) => { now += ms; },
-      fetchHello: async () => ({ plugins: [{ instanceId: 'p1', fileName: 'VSF - PCP' }] }),
+      fetchHello: async () => ({ plugins: [{ instanceId: 'p1', fileName: 'Enterprise - Client' }] }),
     })).rejects.toMatchObject({ code: 'E_NO_PLUGIN' });
   });
 
-  it('--file "VSF - PCP" (and its case-insensitive, trimmed spelling) IS satisfied by that plugin', async () => {
-    for (const filter of ['VSF - PCP', '  vsf - pcp ']) {
+  it('--file "Enterprise - Client" (and its case-insensitive, trimmed spelling) IS satisfied by that plugin', async () => {
+    for (const filter of ['Enterprise - Client', '  enterprise - client ']) {
       const result = await awaitPluginAdmission({
         port: 1, timeoutMs: 1_000, fileFilter: filter,
         sleep: async () => { throw new Error('must not wait'); },
-        fetchHello: async () => ({ plugins: [{ instanceId: 'p1', fileName: 'VSF - PCP' }] }),
+        fetchHello: async () => ({ plugins: [{ instanceId: 'p1', fileName: 'Enterprise - Client' }] }),
       });
       expect(result.registered).toBe(true);
     }

@@ -127,8 +127,8 @@ describe('unboundStagingRoot — issue #7 (backlog 5.6): cwd-independent, never 
 
 describe('unboundStagingPath / migrateStagedChanges — registry-integrity fix round finding 1', () => {
   it('stages under unboundStagingRoot(), never inside a project design/, never under changeLogDir()', () => {
-    expect(unboundStagingPath('vsf-pcp')).toBe(join(unboundDir, UNBOUND_STAGING_DIRNAME, 'vsf-pcp.jsonl'));
-    expect(unboundStagingPath('vsf-pcp').startsWith(dir)).toBe(false);
+    expect(unboundStagingPath('enterprise-client')).toBe(join(unboundDir, UNBOUND_STAGING_DIRNAME, 'enterprise-client.jsonl'));
+    expect(unboundStagingPath('enterprise-client').startsWith(dir)).toBe(false);
   });
 
   it('migrating an absent staging file is a no-op (0 migrated)', () => {
@@ -138,7 +138,7 @@ describe('unboundStagingPath / migrateStagedChanges — registry-integrity fix r
   });
 
   it('stage → bind → migrated count matches + staging file is gone', () => {
-    const staging = unboundStagingPath('vsf-pcp');
+    const staging = unboundStagingPath('enterprise-client');
     appendChangeFrames(staging, [change({ nodeId: 'a' }), change({ nodeId: 'b' })], { page: 'P', fileKey: null }, 1);
     expect(readFileSync(staging, 'utf8').split('\n').filter(Boolean)).toHaveLength(2);
 
@@ -150,7 +150,7 @@ describe('unboundStagingPath / migrateStagedChanges — registry-integrity fix r
   });
 
   it('a second migrate of the same file is idempotent — no duplicates', () => {
-    const staging = unboundStagingPath('vsf-pcp');
+    const staging = unboundStagingPath('enterprise-client');
     appendChangeFrames(staging, [change({ nodeId: 'a' })], { page: 'P', fileKey: null }, 1);
     const bound = join(dir, 'bound-project', 'design', CHANGE_LOG_FILENAME);
     expect(migrateStagedChanges(staging, bound)).toBe(1);
@@ -159,7 +159,7 @@ describe('unboundStagingPath / migrateStagedChanges — registry-integrity fix r
   });
 
   it('preserves order across a migrate that runs between two staged batches (no interleaving)', () => {
-    const staging = unboundStagingPath('vsf-pcp');
+    const staging = unboundStagingPath('enterprise-client');
     const bound = join(dir, 'bound-project', 'design', CHANGE_LOG_FILENAME);
     appendChangeFrames(staging, [change({ nodeId: 'a' }), change({ nodeId: 'b' })], { page: 'P', fileKey: null }, 1);
     migrateStagedChanges(staging, bound); // "bind" happens here
@@ -179,7 +179,7 @@ describe('unboundStagingPath / migrateStagedChanges — registry-integrity fix r
   // exact post-crash on-disk state) rather than actually killing a process mid-write.
   describe('crash-safety — the marker-file protocol closes the re-append window', () => {
     it('crash between append and the marker write: belt-check on the bound log tail avoids a duplicate', () => {
-      const staging = unboundStagingPath('vsf-pcp');
+      const staging = unboundStagingPath('enterprise-client');
       appendChangeFrames(staging, [change({ nodeId: 'a' }), change({ nodeId: 'b' })], { page: 'P', fileKey: null }, 1);
       const bound = join(dir, 'bound-project', 'design', CHANGE_LOG_FILENAME);
       const stagedContent = readFileSync(staging, 'utf8');
@@ -197,7 +197,7 @@ describe('unboundStagingPath / migrateStagedChanges — registry-integrity fix r
     });
 
     it('crash after the marker write, before cleanup: a matching marker short-circuits straight to cleanup', () => {
-      const staging = unboundStagingPath('vsf-pcp');
+      const staging = unboundStagingPath('enterprise-client');
       appendChangeFrames(staging, [change({ nodeId: 'a' })], { page: 'P', fileKey: null }, 1);
       const bound = join(dir, 'bound-project', 'design', CHANGE_LOG_FILENAME);
       const stagedContent = readFileSync(staging, 'utf8');
@@ -216,7 +216,7 @@ describe('unboundStagingPath / migrateStagedChanges — registry-integrity fix r
     });
 
     it('a genuinely fresh migrate (no prior crash) is unaffected by the belt-check', () => {
-      const staging = unboundStagingPath('vsf-pcp');
+      const staging = unboundStagingPath('enterprise-client');
       appendChangeFrames(staging, [change({ nodeId: 'a' }), change({ nodeId: 'b' })], { page: 'P', fileKey: null }, 1);
       const bound = join(dir, 'bound-project', 'design', CHANGE_LOG_FILENAME);
       expect(migrateStagedChanges(staging, bound)).toBe(2); // real migration, unchanged behavior
@@ -228,14 +228,14 @@ describe('unboundStagingPath / migrateStagedChanges — registry-integrity fix r
 
 describe('migrateLegacyUnboundChanges — issue #7 (backlog 5.6) one-time startup migration', () => {
   it('migrates a file staged at the OLD (changeLogDir()-rooted) location to the new root', () => {
-    const legacyFile = join(dir, UNBOUND_STAGING_DIRNAME, 'vsf-pcp.jsonl');
+    const legacyFile = join(dir, UNBOUND_STAGING_DIRNAME, 'enterprise-client.jsonl');
     mkdirSync(join(dir, UNBOUND_STAGING_DIRNAME), { recursive: true });
     writeFileSync(legacyFile, `${JSON.stringify({ nodeId: 'a' })}\n`, 'utf8');
 
     const migratedFiles = migrateLegacyUnboundChanges();
     expect(migratedFiles).toBe(1);
     expect(existsSync(legacyFile)).toBe(false); // cleaned up at the old location
-    const newPath = unboundStagingPath('vsf-pcp');
+    const newPath = unboundStagingPath('enterprise-client');
     expect(existsSync(newPath)).toBe(true);
     expect(readFileSync(newPath, 'utf8').trim()).toBe(JSON.stringify({ nodeId: 'a' }));
   });

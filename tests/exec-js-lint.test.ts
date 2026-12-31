@@ -111,7 +111,7 @@ describe('lintExecJs — warnings and ordering', () => {
   });
 });
 
-// Backlog group 6 — the three craft-skill footguns the VSF-PCP campaigns paid for:
+// Backlog group 6 — the three craft-skill footguns enterprise client campaigns paid for:
 // findAll() sweeping hidden nodes, componentProperties on a COMPONENT_SET (throws), and
 // the sync mainComponent getter (already a rule above; re-asserted here so the trio is
 // visible in one place). Each rule: positive, negative, and a false-positive guard.

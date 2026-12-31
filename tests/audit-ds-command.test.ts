@@ -11,7 +11,7 @@ import type { AuditDsFacts } from '../shared/audit-types.ts';
 
 const FIXTURE: AuditDsFacts = {
   schema: 2,
-  file: { fileName: 'VSF - PCP', pages: [{ id: 'p1', name: 'Page 1' }], skippedPages: [] },
+  file: { fileName: 'Enterprise - Client', pages: [{ id: 'p1', name: 'Page 1' }], skippedPages: [] },
   components: [
     {
       id: 'c1', key: 'k1', name: 'Component 10', type: 'COMPONENT_SET',
@@ -42,13 +42,13 @@ describe('audit-ds — execute()', () => {
     const out = join(dir, 'report.json');
     const res = await execute({ out }, stubRunner(FIXTURE));
     expect(res.path).toBe(out);
-    expect(res.file?.fileName).toBe('VSF - PCP');
+    expect(res.file?.fileName).toBe('Enterprise - Client');
     expect(res.summary?.total).toBe(2); // both masters are ds (no units ⇒ ds)
     expect(res.report).toBeUndefined();
 
     expect(existsSync(out)).toBe(true);
     const written = JSON.parse(readFileSync(out, 'utf8'));
-    expect(written.file.fileName).toBe('VSF - PCP');
+    expect(written.file.fileName).toBe('Enterprise - Client');
     expect(written.summary.total).toBe(2);
     expect(written.components.length).toBe(2); // the FULL report lands on disk, not the compact shape
   });
@@ -56,7 +56,7 @@ describe('audit-ds — execute()', () => {
   it('without --out returns the full report inline (detectors ran)', async () => {
     const res = await execute({}, stubRunner(FIXTURE));
     expect(res.path).toBeUndefined();
-    expect(res.report?.file.fileName).toBe('VSF - PCP');
+    expect(res.report?.file.fileName).toBe('Enterprise - Client');
     expect(res.report?.components.length).toBe(2);
     const c1 = res.report?.components.find((c) => c.id === 'c1');
     expect(c1?.flags.map((f) => f.id)).toContain('junk-name');
