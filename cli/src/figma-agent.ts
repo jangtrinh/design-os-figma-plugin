@@ -158,6 +158,9 @@ export function resolveAgent(args: CommandArgs): string | undefined {
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const name = argv[0];
+  // stdout to a pipe is asynchronous on macOS, so process.exit() right after a large reply cut it at the
+  // pipe buffer (64 KB) and the caller got broken JSON. Make it blocking, as it already is for files and TTYs.
+  (process.stdout as unknown as { _handle?: { setBlocking?: (on: boolean) => void } })._handle?.setBlocking?.(true);
 
   if (name === '__broker') {
     await runBrokerDaemon(); // daemon never returns until shutdown
