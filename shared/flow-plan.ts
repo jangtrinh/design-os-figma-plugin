@@ -28,11 +28,11 @@ export interface FlowPlan {
  * Resolve `checkout` or `checkout.loading` to the FRAME NAME it should attach to.
  *
  * By default a screen id IS the frame name, which is what a kebab-case file already does
- * (`quota-profile-list`). A file that names frames for humans — `LLM Gateway · Consumer
+ * (`quota-profile-list`). A file that names frames for humans — `Client page A · Consumer
  * (Filter drawer)` — declares the mapping explicitly on the screen instead:
  *
- *   { "id": "checkout", "frame": "LLM Gateway · Consumer",
- *     "stateFrames": { "loading": "LLM Gateway · Consumer (Loading)" } }
+ *   { "id": "checkout", "frame": "Client page A · Consumer",
+ *     "stateFrames": { "loading": "Client page A · Consumer (Loading)" } }
  *
  * Explicit, because the alternative is pattern-matching separators and silently attaching to
  * the wrong frame — and a diagram that is confidently wrong is worse than one that refuses.

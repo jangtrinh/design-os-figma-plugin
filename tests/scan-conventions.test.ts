@@ -25,7 +25,7 @@ function stubRunner(result: unknown, calls?: Array<{ cmd: string; params: unknow
 
 const DNA: SectionDNA[] = [
   {
-    section: 'IAM',
+    section: 'Client page C',
     screens: 8,
     nodesWalked: 14000,
     truncated: true,
@@ -85,7 +85,7 @@ describe('execute — reporting + --out write', () => {
     const res = await execute(['4296:1', '9:99'], DEFAULT_BUDGET, outPath, stubRunner(DNA));
     expect(res.path).toBe(outPath);
     expect(res.sections).toBe(2);
-    expect(res.truncated).toEqual(['IAM']); // the section that hit the budget, by name
+    expect(res.truncated).toEqual(['Client page C']); // the section that hit the budget, by name
     expect(res.missing).toEqual(['9:99']); // the unresolved id, surfaced not dropped
     const written = JSON.parse(readFileSync(outPath, 'utf8')) as SectionDNA[];
     expect(written).toEqual(DNA);
