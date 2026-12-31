@@ -165,8 +165,8 @@ describe('resolveActivity — a reply lands on ITS OWN row, by id', () => {
   // the patch) is completely unaffected.
   it('lands a pre-composed `sentence` onto the row when the patch carries one', () => {
     const buf = pushActivity([], rec({ id: 'c_1', tool: 'RECONCILE' }));
-    const [row] = resolveActivity(buf, { id: 'c_1', ok: true, ms: 8, sentence: 'Synced VSF - PCP — 3 added' });
-    expect(row.sentence).toBe('Synced VSF - PCP — 3 added');
+    const [row] = resolveActivity(buf, { id: 'c_1', ok: true, ms: 8, sentence: 'Synced Enterprise - Client — 3 added' });
+    expect(row.sentence).toBe('Synced Enterprise - Client — 3 added');
   });
 
   it('a patch with no `sentence` leaves an existing row without one (ordinary rows untouched)', () => {

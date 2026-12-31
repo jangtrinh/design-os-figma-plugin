@@ -21,10 +21,10 @@ function makeReg() {
 describe('register — one slot per instance, NEVER evict another instance', () => {
   it('two distinct instanceIds keep two slots (the whole bug fix)', () => {
     const { reg } = makeReg();
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client' });
     reg.register(sock(), { instanceId: 'b', fileName: 'Design system' });
     expect(reg.size()).toBe(2);
-    expect(reg.statusList().map((p) => p.fileName).sort()).toEqual(['Design system', 'VSF - PCP']);
+    expect(reg.statusList().map((p) => p.fileName).sort()).toEqual(['Design system', 'Enterprise - Client']);
   });
 
   it('same instanceId re-hello REPLACES its own slot, preserves connectedAt, supersedes the old socket', () => {
@@ -160,13 +160,13 @@ describe('selectTarget — most-recently-active wins; closed sockets ignored', (
 describe('selectTarget(filter) — FIGMA_AGENT_FILE substring match', () => {
   const seed = () => {
     const { reg, tick } = makeReg();
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client' });
     tick(5);
     reg.register(sock(), { instanceId: 'b', fileName: 'Design system' });
     return reg;
   };
   it('matches case-insensitively on a substring', () => {
-    expect(seed().selectTarget('vsf')?.instanceId).toBe('a');
+    expect(seed().selectTarget('enterprise')?.instanceId).toBe('a');
     expect(seed().selectTarget('DESIGN')?.instanceId).toBe('b');
   });
   it('no candidate matches → null (drives the park / no-match error)', () => {
@@ -323,10 +323,10 @@ describe('park → flush decision (what the daemon keys off)', () => {
   it('filter set + only a NON-matching file → no target (park); matching file appears → target (flush)', () => {
     const { reg, tick } = makeReg();
     reg.register(sock(), { instanceId: 'ds', fileName: 'Design system' });
-    expect(reg.selectTarget('VSF')).toBeNull(); // request parks — no matching plugin yet
+    expect(reg.selectTarget('Enterprise')).toBeNull(); // request parks — no matching plugin yet
     tick(5);
-    reg.register(sock(), { instanceId: 'vsf', fileName: 'VSF - PCP' });
-    expect(reg.selectTarget('VSF')?.instanceId).toBe('vsf'); // now flushes to the match
+    reg.register(sock(), { instanceId: 'enterprise', fileName: 'Enterprise - Client' });
+    expect(reg.selectTarget('Enterprise')?.instanceId).toBe('enterprise'); // now flushes to the match
   });
 });
 
@@ -355,7 +355,7 @@ describe('statusList — the per-file rows, most-recent first', () => {
 
   it('carries fileKey from the HELLO scene (registry-integrity phase 01 §2 — bind needs it)', () => {
     const { reg } = makeReg();
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP', fileKey: 'abc123' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client', fileKey: 'abc123' });
     reg.register(sock(), { instanceId: 'b', fileName: 'No Key Plugin' }); // non-org plugin
     const list = reg.statusList();
     expect(list.find((p) => p.instanceId === 'a')?.fileKey).toBe('abc123');

@@ -1,5 +1,5 @@
 // spec-005 P15 — the VISUAL inner-override layer, and the four field classes the
-// live gate (25579:749755, "IAM · Roles & permissions — List") lost on every scan.
+// live gate ("Client page C — List") lost on every scan.
 //
 // LIVE EVIDENCE (scratchpad/p15-evidence-effects.json + p15-evidence-visual.json,
 // read-only probes of the node the owner edited). Figma reports 16 inner overrides on

@@ -56,14 +56,14 @@ describe('errorLogPathFor — issue #7 (backlog 5.9): rooted at an explicit proj
 
 describe('unboundErrorStagingPath — issue #7 (backlog 5.9): mirrors change-log.ts / edit-feed-log.ts\'s unbound staging exactly', () => {
   it('lives under <unboundStagingRoot()>/errors/unbound/, its OWN subdir, never under changeLogDir()', () => {
-    expect(unboundErrorStagingPath('vsf-pcp')).toBe(
-      join(unboundStagingRoot(), ERROR_STAGING_DIRNAME, ERROR_UNBOUND_STAGING_DIRNAME, 'vsf-pcp.jsonl'),
+    expect(unboundErrorStagingPath('enterprise-client')).toBe(
+      join(unboundStagingRoot(), ERROR_STAGING_DIRNAME, ERROR_UNBOUND_STAGING_DIRNAME, 'enterprise-client.jsonl'),
     );
-    expect(unboundErrorStagingPath('vsf-pcp').startsWith(dir)).toBe(false);
+    expect(unboundErrorStagingPath('enterprise-client').startsWith(dir)).toBe(false);
   });
 
   it('is a DIFFERENT path from change-log.ts\'s / edit-feed-log.ts\'s own unbound staging for the same slug', () => {
-    const errStaging = unboundErrorStagingPath('vsf-pcp');
+    const errStaging = unboundErrorStagingPath('enterprise-client');
     expect(errStaging).toContain(`${ERROR_STAGING_DIRNAME}/${ERROR_UNBOUND_STAGING_DIRNAME}`);
   });
 });
@@ -73,13 +73,13 @@ describe('buildErrorLogFrame', () => {
     const reply = replyErr({
       cmd: 'EXEC_JS', activity: 'Scan · 1:23',
       error: { code: 'E_EVAL', message: 'ReferenceError: x is not defined', rolledBack: true },
-      fileContext: { fileName: 'VSF - PCP' },
+      fileContext: { fileName: 'Enterprise - Client' },
     });
     const frame = buildErrorLogFrame(reply, null, 42);
     expect(frame).toEqual({
       ts: 42, cmd: 'EXEC_JS', activity: 'Scan · 1:23', code: 'E_EVAL',
       message: 'ReferenceError: x is not defined', rolledBack: true,
-      fileName: 'VSF - PCP', requestId: 'req-1',
+      fileName: 'Enterprise - Client', requestId: 'req-1',
     });
   });
 

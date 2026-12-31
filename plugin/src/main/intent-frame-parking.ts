@@ -1,7 +1,7 @@
 // The quiet window for designer INTENT — the per-node table that turns "one frame per
 // keystroke" back into two frames per typed description.
 //
-// Measured on the owner's file: typing "Page content of IDP Review queue" into a component
+// Measured on the owner's file: typing "Page content of Client page B" into a component
 // description produced 17 `documentchange` batches in 5 s — each keystroke its OWN batch, so
 // `coalesceEdits` (which never sees more than one) had nothing to merge.
 //

@@ -50,7 +50,7 @@ describe('buildBrokerHelloData — plugins list + activePlugin', () => {
   it('two files → both listed; activePlugin + legacy mirror track the most-recent', () => {
     let t = 1_000;
     const reg = new PluginRegistry<RegistrySocket>(() => t);
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP', page: 'Home' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client', page: 'Home' });
     t = 1_050;
     reg.register(sock(), { instanceId: 'b', fileName: 'Design system', page: 'Buttons' });
     t = 1_060; // read 10ms after b, 60ms after a
@@ -67,11 +67,11 @@ describe('buildBrokerHelloData — plugins list + activePlugin', () => {
   it('with a filter: active + mirror follow the FILTERED target, list still shows all', () => {
     let t = 1_000;
     const reg = new PluginRegistry<RegistrySocket>(() => t);
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client' });
     t = 1_050;
     reg.register(sock(), { instanceId: 'b', fileName: 'Design system' }); // most-recent overall
-    const d = buildBrokerHelloData(reg, META, 'vsf', () => t);
-    expect(d.activePlugin).toBe('VSF - PCP'); // filter pins to A even though B is newer
+    const d = buildBrokerHelloData(reg, META, 'enterprise', () => t);
+    expect(d.activePlugin).toBe('Enterprise - Client'); // filter pins to A even though B is newer
     expect(d.pluginConnected).toBe(true);
     expect((d.plugins as unknown[]).length).toBe(2); // list is unfiltered
   });
@@ -79,7 +79,7 @@ describe('buildBrokerHelloData — plugins list + activePlugin', () => {
   it('filter matching nothing → mirror disconnected, but files still listed', () => {
     const { reg, clock } = seed();
     reg.register(sock(), { instanceId: 'a', fileName: 'Design system' });
-    const d = buildBrokerHelloData(reg, META, 'vsf', clock);
+    const d = buildBrokerHelloData(reg, META, 'enterprise', clock);
     expect(d.activePlugin).toBeNull();
     expect(d.pluginConnected).toBe(false); // no routable target under the filter
     expect((d.plugins as unknown[]).length).toBe(1); // …but the connected file is still visible
@@ -89,7 +89,7 @@ describe('buildBrokerHelloData — plugins list + activePlugin', () => {
 describe('buildBrokerHelloData — jobStatusFor (concurrency & jobs, backlog 1.1+2.6+4.3)', () => {
   it('omitting jobStatusFor keeps plugins[] byte-identical to before this wave (no runningJob/queueDepth keys)', () => {
     const { reg, clock } = seed();
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client' });
     const d = buildBrokerHelloData(reg, META, null, clock);
     const [row] = d.plugins as Array<Record<string, unknown>>;
     expect('runningJob' in row).toBe(false);
@@ -98,18 +98,18 @@ describe('buildBrokerHelloData — jobStatusFor (concurrency & jobs, backlog 1.1
 
   it('given jobStatusFor, each row gets runningJob/queueDepth keyed by ITS OWN fileSlug', () => {
     const { reg, clock } = seed();
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client' });
     reg.register(sock(), { instanceId: 'b', fileName: 'Design system' });
     const jobStatusFor = (slug: string) =>
-      slug.includes('vsf')
+      slug.includes('enterprise')
         ? { runningJob: { jobId: 'j_1_1', state: 'running' as const, cmd: 'EXEC_JS', fileSlug: slug }, queueDepth: 2 }
         : { runningJob: null, queueDepth: 0 };
     const d = buildBrokerHelloData(reg, META, null, clock, jobStatusFor);
     const rows = d.plugins as Array<{ fileName: string | null; runningJob: unknown; queueDepth: number }>;
-    const vsf = rows.find((r) => r.fileName === 'VSF - PCP')!;
+    const enterprise = rows.find((r) => r.fileName === 'Enterprise - Client')!;
     const ds = rows.find((r) => r.fileName === 'Design system')!;
-    expect(vsf.runningJob).toMatchObject({ jobId: 'j_1_1' });
-    expect(vsf.queueDepth).toBe(2);
+    expect(enterprise.runningJob).toMatchObject({ jobId: 'j_1_1' });
+    expect(enterprise.queueDepth).toBe(2);
     // An idle file reports null + 0 explicitly — never an omitted key.
     expect(ds.runningJob).toBeNull();
     expect(ds.queueDepth).toBe(0);
@@ -179,8 +179,8 @@ describe('noPluginMessage', () => {
     const { reg } = seed();
     reg.register(sock(), { instanceId: 'a', fileName: 'Design system' });
     reg.register(sock(), { instanceId: 'b', fileName: 'Marketing site' });
-    const msg = noPluginMessage(reg, envFilter('vsf'));
-    expect(msg).toContain('FIGMA_AGENT_FILE="vsf"');
+    const msg = noPluginMessage(reg, envFilter('enterprise'));
+    expect(msg).toContain('FIGMA_AGENT_FILE="enterprise"');
     expect(msg).toContain('Design system');
     expect(msg).toContain('Marketing site');
     expect(msg).toContain('unset FIGMA_AGENT_FILE');
@@ -200,7 +200,7 @@ describe('noPluginMessage', () => {
 
   it('filter but nothing connected → falls back to the plain nudge', () => {
     const { reg } = seed();
-    expect(noPluginMessage(reg, envFilter('vsf'))).toBe('no Figma plugin connected — open the figma-agent plugin in Figma');
+    expect(noPluginMessage(reg, envFilter('enterprise'))).toBe('no Figma plugin connected — open the figma-agent plugin in Figma');
   });
 
   it('--instance filter matching nothing → names the instanceId, points at `status`, never lists files', () => {
@@ -219,7 +219,7 @@ describe('noPluginMessage', () => {
 describe('buildBrokerHelloData — the per-instance session tallies', () => {
   it('an instance with no tally keeps its row unchanged', () => {
     const { reg, clock } = seed();
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client' });
     const row = (buildBrokerHelloData(reg, META, null, clock, undefined, undefined, () => null)
       .plugins as Array<Record<string, unknown>>)[0];
     expect('relayDroppedFrames' in row).toBe(false);
@@ -228,7 +228,7 @@ describe('buildBrokerHelloData — the per-instance session tallies', () => {
 
   it('a zero tally is still no row — a measured zero and an absent count read the same to an agent', () => {
     const { reg, clock } = seed();
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client' });
     const row = (buildBrokerHelloData(
       reg, META, null, clock, undefined, undefined, () => ({ relayDroppedFrames: 0, replayedBatches: 0 }),
     ).plugins as Array<Record<string, unknown>>)[0];
@@ -238,7 +238,7 @@ describe('buildBrokerHelloData — the per-instance session tallies', () => {
 
   it('a real loss rides the row it belongs to, looked up by THIS instance id', () => {
     const { reg, clock } = seed();
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client' });
     reg.register(sock(), { instanceId: 'b', fileName: 'Design system' });
     const rows = buildBrokerHelloData(
       reg, META, null, clock, undefined, undefined,
@@ -250,7 +250,7 @@ describe('buildBrokerHelloData — the per-instance session tallies', () => {
 
   it('a caller that knows nothing about tallies gets today\'s rows, unchanged', () => {
     const { reg, clock } = seed();
-    reg.register(sock(), { instanceId: 'a', fileName: 'VSF - PCP' });
+    reg.register(sock(), { instanceId: 'a', fileName: 'Enterprise - Client' });
     const row = (buildBrokerHelloData(reg, META, null, clock).plugins as Array<Record<string, unknown>>)[0];
     expect('relayDroppedFrames' in row).toBe(false);
   });

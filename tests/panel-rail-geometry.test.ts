@@ -11,7 +11,7 @@ import {
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const html = readFileSync(`${ROOT}/plugin/src/ui/panel.html`, 'utf8');
 const BROWSER_SETUP_TIMEOUT_MS = 30_000;
-const LONG = 'Sync failed for VSF - PCP — the reconcile could not read the project index and stopped before touching anything';
+const LONG = 'Sync failed for Enterprise - Client — the reconcile could not read the project index and stopped before touching anything';
 let browser: Browser;
 let page: Page;
 

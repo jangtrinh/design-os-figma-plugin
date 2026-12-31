@@ -23,7 +23,7 @@ const baseInput = (over: Partial<EditInput> = {}): EditInput => ({
 
 const baseMeta = (over: Partial<EditBatchMeta> = {}): EditBatchMeta => ({
   fileKey: 'file-key-1',
-  fileName: 'VSF - PCP',
+  fileName: 'Enterprise - Client',
   source: 'live',
   ...over,
 });
@@ -45,7 +45,7 @@ describe('buildEditFrame', () => {
       origin: 'LOCAL',
       page: 'Page 1',
       fileKey: 'file-key-1',
-      fileName: 'VSF - PCP',
+      fileName: 'Enterprise - Client',
     });
   });
 
@@ -301,7 +301,7 @@ describe('intent — additive, and byte-identical when absent', () => {
     expect(JSON.stringify(frame)).toBe(
       '{"v":1,"ts":1700000000000,"actor":"owner","source":"live","op":"updated","nodeId":"node-1",'
       + '"nodeName":"Hero card","nodeType":"FRAME","parentName":"Page frame","changedProps":["x","y"],'
-      + '"origin":"LOCAL","page":"Page 1","fileKey":"file-key-1","fileName":"VSF - PCP"}',
+      + '"origin":"LOCAL","page":"Page 1","fileKey":"file-key-1","fileName":"Enterprise - Client"}',
     );
     expect(frame).not.toHaveProperty('intent');
   });

@@ -101,7 +101,7 @@ By default a command goes to the file you touched most recently. To pin commands
 regardless of recency:
 
 ```bash
-FIGMA_AGENT_FILE="VSF" figma-agent html-to-figma --html page.html   # only ever the "VSF …" file
+FIGMA_AGENT_FILE="Enterprise" figma-agent html-to-figma --html page.html   # only ever the "Enterprise …" file
 ```
 
 With the pin set and no open file matching, the command waits briefly then fails with `E_NO_PLUGIN` naming

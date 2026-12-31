@@ -58,8 +58,8 @@ function parseEntry(entry: string): { depth: number; type: string; name: string 
 }
 
 // A vector-only master is an ICON only when it belongs to a big same-prefix family (an icon
-// LIBRARY is imported in bulk under one naming prefix — VSF: 'Icon / *' ×1469). A lone
-// vector-only master is a real DS primitive (live VSF finding: Separator, Switch, StatusDot,
+// LIBRARY is imported in bulk under one naming prefix — one enterprise file: 'Icon / *' ×1469). A lone
+// vector-only master is a real DS primitive (live enterprise-file finding: Separator, Switch, StatusDot,
 // ProgressBar, Logo… are text-free by design and must NOT lose their detector coverage).
 const MIN_ICON_FAMILY = 20;
 
@@ -81,7 +81,7 @@ function vectorOnly(c: AuditComponentFact): boolean {
 
 /** ds / icon / screen for EVERY master in one pass (icon needs cross-master context: the
  *  same-prefix family size). Screen wins first, on viewport SIZE only — intrinsic; deliberately
- *  NOT section-name-based: on the real VSF file a section literally named 'Screen' held true DS
+ *  NOT section-name-based: on the real enterprise file a section literally named 'Screen' held true DS
  *  masters (Component 208 uses, Table status 151…) — a section name is user taxonomy (misfiled
  *  territory), not an intrinsic property. */
 export function classifyAll(masters: AuditComponentFact[]): Map<string, MasterKind> {

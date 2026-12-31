@@ -854,7 +854,7 @@ describe('designer intent rides along with the property name', () => {
 });
 
 // One description edit is ONE fact, and Figma delivers it one keystroke at a time: typing
-// "Page content of IDP Review queue" into a component's description produced 17
+// "Page content of Client page B" into a component's description produced 17
 // `documentchange` batches in 5 s on the owner's file, so `coalesceEdits` — which only ever
 // sees ONE batch — could not merge them, and the feed grew 17 near-identical frames.
 //
@@ -874,7 +874,7 @@ describe('intent-only frames fold on the leading edge', () => {
   it('17 keystroke batches post TWO frames: the first keystroke at once, then the final value for all 17', () => {
     const { capture, log, clock } = harness();
     const node = component({ description: '' });
-    const typed = 'Page content of IDP Review queue';
+    const typed = 'Page content of Client page B';
     const valueAt = (i: number) => typed.slice(0, Math.ceil((typed.length * i) / 17));
 
     for (let i = 1; i <= 17; i++) {

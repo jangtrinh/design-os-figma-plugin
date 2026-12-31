@@ -45,7 +45,7 @@ describe('fileIdentity — fileKey → slugged fileName → unknown', () => {
     expect(fileIdentity('ABC123', 'ignored')).toBe('ABC123');
   });
   it('slugs fileName when fileKey is absent', () => {
-    expect(fileIdentity(null, 'VSF - PCP')).toBe('vsf-pcp');
+    expect(fileIdentity(null, 'Enterprise - Client')).toBe('enterprise-client');
   });
   it('falls back to "unknown" when neither is usable', () => {
     expect(fileIdentity(null, null)).toBe('unknown');
@@ -63,7 +63,7 @@ describe('fileIdentity — parity fixtures (twin: tests/cmd-figma-reconcile.test
   const FIXTURES: { desc: string; fileKey: string | null; fileName: string | null; expect: string }[] = [
     { desc: 'uppercase fileKey wins verbatim (never lowercased)', fileKey: 'AbC123XyZ', fileName: 'ignored', expect: 'AbC123XyZ' },
     { desc: 'null fileKey, unicode/diacritic fileName', fileKey: null, fileName: 'Café Menú — Página', expect: 'caf-men-p-gina' },
-    { desc: 'null fileKey, fileName with spaces/dashes', fileKey: null, fileName: 'VSF - PCP', expect: 'vsf-pcp' },
+    { desc: 'null fileKey, fileName with spaces/dashes', fileKey: null, fileName: 'Enterprise - Client', expect: 'enterprise-client' },
     { desc: 'both empty strings', fileKey: '', fileName: '', expect: 'unknown' },
     { desc: 'both null', fileKey: null, fileName: null, expect: 'unknown' },
   ];
@@ -127,7 +127,7 @@ describe('bind marker persistence — <projectDir>/design/figma-bind.json', () =
     expect(readBindMarker(dirA)).toBeNull();
   });
   it('round-trips write → read', () => {
-    const marker = { v: 1 as const, bindings: [{ fileKey: 'abc', fileNameSlug: 'vsf-pcp', boundAt: 42 }] };
+    const marker = { v: 1 as const, bindings: [{ fileKey: 'abc', fileNameSlug: 'enterprise-client', boundAt: 42 }] };
     writeBindMarker(dirA, marker);
     expect(readBindMarker(dirA)).toEqual(marker);
     expect(bindMarkerPath(dirA)).toBe(join(dirA, 'design', 'figma-bind.json'));
@@ -180,12 +180,12 @@ describe('loadBindIndex — startup rebuild', () => {
   });
 
   it('loads a survivor project\'s marker into the index under BOTH aliases', () => {
-    writeBindMarker(dirA, { v: 1, bindings: [{ fileKey: 'key1', fileNameSlug: 'vsf-pcp', boundAt: 10 }] });
+    writeBindMarker(dirA, { v: 1, bindings: [{ fileKey: 'key1', fileNameSlug: 'enterprise-client', boundAt: 10 }] });
     writeBindCache([dirA]);
     const { index, usableDirs } = loadBindIndex();
     expect(usableDirs).toEqual([dirA]);
     expect(resolveProjectDir('key1', index)).toBe(dirA);
-    expect(resolveProjectDir('vsf-pcp', index)).toBe(dirA);
+    expect(resolveProjectDir('enterprise-client', index)).toBe(dirA);
   });
 
   it('two markers claiming the SAME identity — newest boundAt wins, regardless of cache order (finding 5)', () => {
@@ -193,18 +193,18 @@ describe('loadBindIndex — startup rebuild', () => {
     mkdirSync(join(dirB, 'design'), { recursive: true });
     // dirA is the OLDER binding, dirB is the NEWER re-bind elsewhere — a stale duplicate
     // marker left behind in dirA after the file moved to dirB.
-    writeBindMarker(dirA, { v: 1, bindings: [{ fileKey: 'key1', fileNameSlug: 'vsf-pcp', boundAt: 10 }] });
-    writeBindMarker(dirB, { v: 1, bindings: [{ fileKey: 'key1', fileNameSlug: 'vsf-pcp', boundAt: 20 }] });
+    writeBindMarker(dirA, { v: 1, bindings: [{ fileKey: 'key1', fileNameSlug: 'enterprise-client', boundAt: 10 }] });
+    writeBindMarker(dirB, { v: 1, bindings: [{ fileKey: 'key1', fileNameSlug: 'enterprise-client', boundAt: 20 }] });
 
     writeBindCache([dirA, dirB]); // older listed first
     let { index } = loadBindIndex();
     expect(resolveProjectDir('key1', index)).toBe(dirB);
-    expect(resolveProjectDir('vsf-pcp', index)).toBe(dirB);
+    expect(resolveProjectDir('enterprise-client', index)).toBe(dirB);
 
     writeBindCache([dirB, dirA]); // shuffled — older listed LAST this time
     ({ index } = loadBindIndex());
     expect(resolveProjectDir('key1', index)).toBe(dirB);
-    expect(resolveProjectDir('vsf-pcp', index)).toBe(dirB);
+    expect(resolveProjectDir('enterprise-client', index)).toBe(dirB);
   });
 });
 
@@ -234,12 +234,12 @@ describe('needsAliasPromotion — explicit bind replaces a weaker alias, always 
 describe('removeBinding — unbind drops EVERY alias, not just the caller\'s one key (finding 4, part 2)', () => {
   it('removes every key passed, leaving unrelated identities untouched', () => {
     const index = new Map<string, Binding>([
-      ['vsf-pcp', { projectDir: '/p', source: 'bind', at: 1 }],
+      ['enterprise-client', { projectDir: '/p', source: 'bind', at: 1 }],
       ['key1', { projectDir: '/p', source: 'bind', at: 1 }],
       ['other-file', { projectDir: '/p', source: 'bind', at: 1 }],
     ]);
-    removeBinding(index, ['vsf-pcp', 'key1']);
-    expect(index.has('vsf-pcp')).toBe(false);
+    removeBinding(index, ['enterprise-client', 'key1']);
+    expect(index.has('enterprise-client')).toBe(false);
     expect(index.has('key1')).toBe(false);
     expect(index.has('other-file')).toBe(true);
   });

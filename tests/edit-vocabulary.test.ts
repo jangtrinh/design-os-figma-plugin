@@ -130,10 +130,10 @@ describe('editSentence', () => {
   // truncation notice — the generic verb mapper would render it as "Restyled".
   describe('the gap-fill baseline-missing notice gets its OWN sentence, never "Restyled"', () => {
     it('changedProps ["baseline-missing"] never falls through to the generic restyled verb', () => {
-      const sentence = editSentence(base({ nodeName: 'VSF - PCP', nodeType: 'DOCUMENT', changedProps: ['baseline-missing'], op: 'updated' }));
+      const sentence = editSentence(base({ nodeName: 'Enterprise - Client', nodeType: 'DOCUMENT', changedProps: ['baseline-missing'], op: 'updated' }));
       expect(sentence).not.toContain('Restyled');
       expect(sentence).toContain('no previous baseline');
-      expect(sentence).toContain('"VSF - PCP"');
+      expect(sentence).toContain('"Enterprise - Client"');
     });
 
     it('a frame with no file name degrades to "this file" rather than inventing one', () => {
@@ -144,11 +144,11 @@ describe('editSentence', () => {
     // A baseline that EXISTS but could not be read is a different fact from one that never
     // existed: the sentence must say "could not be read", never "no previous baseline".
     it('changedProps ["baseline-unreadable"] says the baseline could not be read, not that it was missing', () => {
-      const sentence = editSentence(base({ nodeName: 'VSF - PCP', nodeType: 'DOCUMENT', changedProps: ['baseline-unreadable'], op: 'updated' }));
+      const sentence = editSentence(base({ nodeName: 'Enterprise - Client', nodeType: 'DOCUMENT', changedProps: ['baseline-unreadable'], op: 'updated' }));
       expect(sentence).not.toContain('Restyled');
       expect(sentence).not.toContain('no previous baseline');
       expect(sentence).toContain('could not be read');
-      expect(sentence).toContain('"VSF - PCP"');
+      expect(sentence).toContain('"Enterprise - Client"');
     });
   });
 });

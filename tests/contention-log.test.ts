@@ -65,18 +65,18 @@ describe('readContentionStore', () => {
 describe('addQueued — accumulation', () => {
   it('two calls for the SAME file/day sum totalQueuedMs and increment jobCount', () => {
     const path = contentionLogPath();
-    addQueued(path, 'vsf-pcp', 100, T0);
-    addQueued(path, 'vsf-pcp', 250, T0 + 1000); // same UTC day, a second later
+    addQueued(path, 'enterprise-client', 100, T0);
+    addQueued(path, 'enterprise-client', 250, T0 + 1000); // same UTC day, a second later
     const store = readContentionStore(path);
-    expect(store['vsf-pcp']?.[utcDayKey(T0)]).toEqual({ totalQueuedMs: 350, jobCount: 2 });
+    expect(store['enterprise-client']?.[utcDayKey(T0)]).toEqual({ totalQueuedMs: 350, jobCount: 2 });
   });
 
   it('a DIFFERENT UTC day is a separate bucket for the same file', () => {
     const path = contentionLogPath();
-    addQueued(path, 'vsf-pcp', 100, T0);
-    addQueued(path, 'vsf-pcp', 200, T0 + DAY_MS);
+    addQueued(path, 'enterprise-client', 100, T0);
+    addQueued(path, 'enterprise-client', 200, T0 + DAY_MS);
     const store = readContentionStore(path);
-    const days = store['vsf-pcp']!;
+    const days = store['enterprise-client']!;
     expect(Object.keys(days).sort()).toEqual([utcDayKey(T0), utcDayKey(T0 + DAY_MS)]);
     expect(days[utcDayKey(T0)]).toEqual({ totalQueuedMs: 100, jobCount: 1 });
     expect(days[utcDayKey(T0 + DAY_MS)]).toEqual({ totalQueuedMs: 200, jobCount: 1 });
@@ -93,9 +93,9 @@ describe('addQueued — accumulation', () => {
 
   it('creates the file (and its parent dir) on the very first call', () => {
     const path = join(dir, 'nested', 'figma-contention.json');
-    addQueued(path, 'vsf-pcp', 42, T0);
+    addQueued(path, 'enterprise-client', 42, T0);
     expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({
-      'vsf-pcp': { [utcDayKey(T0)]: { totalQueuedMs: 42, jobCount: 1 } },
+      'enterprise-client': { [utcDayKey(T0)]: { totalQueuedMs: 42, jobCount: 1 } },
     });
   });
 });
@@ -105,11 +105,11 @@ describe('addQueued — retention pruning', () => {
     const path = contentionLogPath();
     const oldDay = T0;
     const newDay = T0 + (CONTENTION_RETENTION_DAYS + 1) * DAY_MS; // just past the window
-    addQueued(path, 'vsf-pcp', 100, oldDay);
-    expect(readContentionStore(path)['vsf-pcp']?.[utcDayKey(oldDay)]).toBeDefined();
+    addQueued(path, 'enterprise-client', 100, oldDay);
+    expect(readContentionStore(path)['enterprise-client']?.[utcDayKey(oldDay)]).toBeDefined();
 
-    addQueued(path, 'vsf-pcp', 50, newDay); // triggers pruning for THIS file's bucket
-    const days = readContentionStore(path)['vsf-pcp']!;
+    addQueued(path, 'enterprise-client', 50, newDay); // triggers pruning for THIS file's bucket
+    const days = readContentionStore(path)['enterprise-client']!;
     expect(days[utcDayKey(oldDay)]).toBeUndefined();
     expect(days[utcDayKey(newDay)]).toEqual({ totalQueuedMs: 50, jobCount: 1 });
   });
@@ -118,9 +118,9 @@ describe('addQueued — retention pruning', () => {
     const path = contentionLogPath();
     const boundaryDay = T0; // exactly CONTENTION_RETENTION_DAYS before `today` below
     const today = T0 + CONTENTION_RETENTION_DAYS * DAY_MS;
-    addQueued(path, 'vsf-pcp', 10, boundaryDay);
-    addQueued(path, 'vsf-pcp', 20, today);
-    const days = readContentionStore(path)['vsf-pcp']!;
+    addQueued(path, 'enterprise-client', 10, boundaryDay);
+    addQueued(path, 'enterprise-client', 20, today);
+    const days = readContentionStore(path)['enterprise-client']!;
     expect(days[utcDayKey(boundaryDay)]).toEqual({ totalQueuedMs: 10, jobCount: 1 });
     expect(days[utcDayKey(today)]).toEqual({ totalQueuedMs: 20, jobCount: 1 });
   });

@@ -68,11 +68,11 @@ beforeEach(() => { installFigma(); });
 
 describe('baselineKeyFor — one key per file, fileKey first', () => {
   it('uses the raw fileKey when the host exposes one', () => {
-    expect(baselineKeyFor('ABC123', 'VSF - PCP')).toBe(`${BASELINE_KEY_PREFIX}ABC123`);
+    expect(baselineKeyFor('ABC123', 'Enterprise - Client')).toBe(`${BASELINE_KEY_PREFIX}ABC123`);
   });
 
   it('falls back to a slug of the file NAME on a file with no key (Figma Free)', () => {
-    expect(baselineKeyFor(null, 'VSF - PCP')).toBe(`${BASELINE_KEY_PREFIX}vsf-pcp`);
+    expect(baselineKeyFor(null, 'Enterprise - Client')).toBe(`${BASELINE_KEY_PREFIX}enterprise-client`);
   });
 
   it('a nameless, keyless file still gets a stable key rather than an empty one', () => {
@@ -472,18 +472,18 @@ describe('snapshotPageBounded — the walk that feeds every record', () => {
 
 describe('runGapfillDiff — the baseline must belong to THIS file', () => {
   it('a baseline stamped by ANOTHER file sharing the same storage key is treated as missing, never diffed against', async () => {
-    // Two keyless files whose names slug to the same key ('vsf-pcp'). The stored value is
+    // Two keyless files whose names slug to the same key ('enterprise-client'). The stored value is
     // PRESENT and belongs to someone else — the one case that fabricates a whole scene of
     // created/deleted facts if the value's own identity is never checked.
     const pagesA = [fakePage('pA', 'Screens', [fakeNode('a1'), fakeNode('a2')])];
-    installFigma({ pages: pagesA, fileKey: null, fileName: 'VSF - PCP' });
+    installFigma({ pages: pagesA, fileKey: null, fileName: 'Enterprise - Client' });
     const store = createMemoryBaselineStore();
     await runGapfillDiff(pagesA, store, createGapfillStats());
 
-    const key = baselineKeyFor(null, 'VSF - PCP');
-    expect(baselineKeyFor(null, 'VSF / PCP')).toBe(key); // same key, different file
+    const key = baselineKeyFor(null, 'Enterprise - Client');
+    expect(baselineKeyFor(null, 'Enterprise / Client')).toBe(key); // same key, different file
     const pagesB = [fakePage('pB', 'Cover', [fakeNode('b1')])];
-    installFigma({ pages: pagesB, fileKey: null, fileName: 'VSF / PCP' });
+    installFigma({ pages: pagesB, fileKey: null, fileName: 'Enterprise / Client' });
     const stats = createGapfillStats();
 
     const edits = await runGapfillDiff(pagesB, store, stats);
@@ -494,7 +494,7 @@ describe('runGapfillDiff — the baseline must belong to THIS file', () => {
     expect(toGapfillStatus(stats).errors![0]).toContain('another file');
     // The key collision itself is unchanged: B now owns the key and A will read
     // baseline-missing next boot. An honest under-report each way, never a wrong diff.
-    expect(storedBaseline(store, key).fileName).toBe('VSF / PCP');
+    expect(storedBaseline(store, key).fileName).toBe('Enterprise / Client');
   });
 
   it('the coverage an agent sees for that case: two true rows, one cause', async () => {
@@ -505,11 +505,11 @@ describe('runGapfillDiff — the baseline must belong to THIS file', () => {
     // write read-back re-reads the SAME refusal the boot already recorded and must not
     // record it again; the message itself stays in `status.plugin.gapfill.errors`.
     const pagesA = [fakePage('pA', 'Screens', [fakeNode('a1')])];
-    installFigma({ pages: pagesA, fileKey: null, fileName: 'VSF - PCP' });
+    installFigma({ pages: pagesA, fileKey: null, fileName: 'Enterprise - Client' });
     const store = createMemoryBaselineStore();
     await runGapfillDiff(pagesA, store, createGapfillStats());
 
-    installFigma({ pages: [fakePage('pB', 'Cover', [fakeNode('b1')])], fileKey: null, fileName: 'VSF / PCP' });
+    installFigma({ pages: [fakePage('pB', 'Cover', [fakeNode('b1')])], fileKey: null, fileName: 'Enterprise / Client' });
     const stats = createGapfillStats();
     await runGapfillDiff([fakePage('pB', 'Cover', [fakeNode('b1')])], store, stats);
 
@@ -531,11 +531,11 @@ describe('runGapfillDiff — the baseline must belong to THIS file', () => {
     // DIFFERENT, later failure in the SAME write (the `set` itself, not the read-back) is a
     // real second cause and must still be recorded on its own.
     const pagesA = [fakePage('pA', 'Screens', [fakeNode('a1')])];
-    installFigma({ pages: pagesA, fileKey: null, fileName: 'VSF - PCP' });
+    installFigma({ pages: pagesA, fileKey: null, fileName: 'Enterprise - Client' });
     const backing = createMemoryBaselineStore();
     await runGapfillDiff(pagesA, backing, createGapfillStats()); // seeds the foreign baseline B will collide with
 
-    installFigma({ pages: [fakePage('pB', 'Cover', [fakeNode('b1')])], fileKey: null, fileName: 'VSF / PCP' });
+    installFigma({ pages: [fakePage('pB', 'Cover', [fakeNode('b1')])], fileKey: null, fileName: 'Enterprise / Client' });
     const stats = createGapfillStats();
     // Reads delegate to the seeded store (so boot finds the SAME foreign value as above);
     // every `set` rejects, with no other file's baseline in the store to evict instead.
@@ -559,12 +559,12 @@ describe('runGapfillDiff — the baseline must belong to THIS file', () => {
     // but its own `set` genuinely fails again too (a REPEATING real failure, not a fact
     // already on record) and that must still count: 2 + 1 = 3, never 4.
     const pagesA = [fakePage('pA', 'Screens', [fakeNode('a1')])];
-    installFigma({ pages: pagesA, fileKey: null, fileName: 'VSF - PCP' });
+    installFigma({ pages: pagesA, fileKey: null, fileName: 'Enterprise - Client' });
     const backing = createMemoryBaselineStore();
     await runGapfillDiff(pagesA, backing, createGapfillStats());
 
     const pagesB = [fakePage('pB', 'Cover', [fakeNode('b1')])];
-    installFigma({ pages: pagesB, fileKey: null, fileName: 'VSF / PCP' });
+    installFigma({ pages: pagesB, fileKey: null, fileName: 'Enterprise / Client' });
     const stats = createGapfillStats();
     const failingWriteStore = {
       get: (key: string) => backing.get(key),

@@ -3,7 +3,7 @@
 // COMPONENT itself). No judgment: the CLI hashes and compares these arrays. Runs in the
 // Figma plugin sandbox (browser platform, NO node APIs) so it stays hash-free here.
 //
-// Two rules baked in, each a real noise/cost bound on the 1.5k-master VSF file:
+// Two rules baked in, each a real noise/cost bound on the 1.5k-master enterprise file:
 //  - INSTANCE children emit their own entry but are NOT recursed into (the composition is
 //    captured by the entry; recursing would re-serialize whole nested components as noise).
 //  - Hard caps (nodes / depth / text) with a literal '…capped' marker keep the walk bounded

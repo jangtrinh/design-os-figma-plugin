@@ -198,7 +198,7 @@ describe('changes --png (run)', () => {
       frame({ nodeId: '2:2', ts: 200, actor: 'agent', nodeName: 'Agent frame' }),
       frame({ nodeId: '3:3', ts: 300, actor: 'owner', nodeName: 'Card' }),
     ].map((l) => JSON.stringify(l)).join('\n') + '\n';
-    writeFileSync(join(feedDir, 'changes', 'vsf-pcp.jsonl'), lines);
+    writeFileSync(join(feedDir, 'changes', 'enterprise-client.jsonl'), lines);
     vi.mocked(runCommand).mockReset();
     vi.mocked(runCommand).mockImplementation(async (_cmd, params) => png(`png-${(params as { nodeId: string }).nodeId}`));
   });

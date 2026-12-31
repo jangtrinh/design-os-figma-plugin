@@ -13,7 +13,7 @@ import type { ErrorLogFrame } from '../cli/src/transport/error-log.ts';
 function errFrame(over: Partial<ErrorLogFrame> = {}): ErrorLogFrame {
   return {
     ts: 100, cmd: 'SET_TEXT', activity: 'Build hero', code: 'E_EVAL',
-    message: 'script stopped: runtime error', fileName: 'VSF - PCP', requestId: 'r1',
+    message: 'script stopped: runtime error', fileName: 'Enterprise - Client', requestId: 'r1',
     ...over,
   };
 }
@@ -38,7 +38,7 @@ describe('readErrorLog', () => {
 
 describe('filterErrors', () => {
   const frames = [
-    errFrame({ requestId: 'a', ts: 100, fileName: 'VSF - PCP' }),
+    errFrame({ requestId: 'a', ts: 100, fileName: 'Enterprise - Client' }),
     errFrame({ requestId: 'b', ts: 200, fileName: 'Platform - Design System' }),
     errFrame({ requestId: 'c', ts: 300, fileName: null }),
   ];
@@ -52,11 +52,11 @@ describe('filterErrors', () => {
   });
 
   it('a null fileName never matches a --file filter', () => {
-    expect(filterErrors(frames, { file: 'vsf' }).map((f) => f.requestId)).toEqual(['a']);
+    expect(filterErrors(frames, { file: 'enterprise' }).map((f) => f.requestId)).toEqual(['a']);
   });
 
   it('since + file compose', () => {
-    expect(filterErrors(frames, { since: 150, file: 'vsf' }).map((f) => f.requestId)).toEqual([]);
+    expect(filterErrors(frames, { since: 150, file: 'enterprise' }).map((f) => f.requestId)).toEqual([]);
   });
 });
 
@@ -80,7 +80,7 @@ describe('run — full envelope over a real fixture log', () => {
     dir = mkdtempSync(join(tmpdir(), 'fa-errors-run-'));
     process.env['FIGMA_AGENT_CHANGES_DIR'] = dir;
     const lines = [
-      errFrame({ requestId: 'a', ts: 100, fileName: 'VSF - PCP' }),
+      errFrame({ requestId: 'a', ts: 100, fileName: 'Enterprise - Client' }),
       errFrame({ requestId: 'b', ts: 200, fileName: 'Platform - Design System' }),
       'NOT JSON', // malformed — must be skipped + counted, never fatal
     ].map((l) => typeof l === 'string' ? l : JSON.stringify(l)).join('\n') + '\n';
@@ -122,7 +122,7 @@ describe('run — full envelope over a real fixture log', () => {
     const out = await run(parseArgs(['--file', 'Nope'])) as { count: number; errors: ErrorLogFrame[]; note?: string };
     expect(out.count).toBe(0);
     expect(out.errors).toEqual([]);
-    expect(out.note).toContain('VSF - PCP');
+    expect(out.note).toContain('Enterprise - Client');
     expect(out.note).toContain('Platform - Design System');
   });
 

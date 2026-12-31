@@ -13,11 +13,11 @@ import { CliError } from '../cli/src/transport/protocol-helpers.ts';
 const NOW = Date.UTC(2026, 0, 15, 12, 0, 0);
 
 const FIXTURE: ContentionStore = {
-  'vsf-pcp': {
+  'enterprise-client': {
     '2026-01-15': { totalQueuedMs: 1000, jobCount: 4 },
     '2026-01-10': { totalQueuedMs: 300, jobCount: 1 },
   },
-  'platform-design-system': {
+  'design-system': {
     '2026-01-14': { totalQueuedMs: 50, jobCount: 1 },
   },
 };
@@ -26,15 +26,15 @@ describe('flattenContention', () => {
   it('flattens every file/day into rows, newest day first within each file', () => {
     const rows = flattenContention(FIXTURE, {}, NOW);
     expect(rows).toEqual<ContentionRow[]>([
-      { fileSlug: 'platform-design-system', day: '2026-01-14', totalQueuedMs: 50, jobCount: 1 },
-      { fileSlug: 'vsf-pcp', day: '2026-01-15', totalQueuedMs: 1000, jobCount: 4 },
-      { fileSlug: 'vsf-pcp', day: '2026-01-10', totalQueuedMs: 300, jobCount: 1 },
+      { fileSlug: 'design-system', day: '2026-01-14', totalQueuedMs: 50, jobCount: 1 },
+      { fileSlug: 'enterprise-client', day: '2026-01-15', totalQueuedMs: 1000, jobCount: 4 },
+      { fileSlug: 'enterprise-client', day: '2026-01-10', totalQueuedMs: 300, jobCount: 1 },
     ]);
   });
 
   it('--file filters by a case-insensitive substring against the raw fileSlug', () => {
-    const rows = flattenContention(FIXTURE, { file: 'VSF' }, NOW);
-    expect(rows.map((r) => r.fileSlug)).toEqual(['vsf-pcp', 'vsf-pcp']);
+    const rows = flattenContention(FIXTURE, { file: 'Enterprise' }, NOW);
+    expect(rows.map((r) => r.fileSlug)).toEqual(['enterprise-client', 'enterprise-client']);
   });
 
   it('--since <days> keeps only days within the last N UTC calendar days, inclusive of today', () => {
@@ -43,9 +43,9 @@ describe('flattenContention', () => {
   });
 
   it('--file and --since compose', () => {
-    const rows = flattenContention(FIXTURE, { file: 'vsf', sinceDays: 1 }, NOW);
+    const rows = flattenContention(FIXTURE, { file: 'enterprise', sinceDays: 1 }, NOW);
     expect(rows).toEqual<ContentionRow[]>([
-      { fileSlug: 'vsf-pcp', day: '2026-01-15', totalQueuedMs: 1000, jobCount: 4 },
+      { fileSlug: 'enterprise-client', day: '2026-01-15', totalQueuedMs: 1000, jobCount: 4 },
     ]);
   });
 
@@ -101,9 +101,9 @@ describe('run — full envelope over a real fixture store', () => {
   });
 
   it('--file filters by fileSlug', async () => {
-    const out = await run(parseArgs(['--file', 'platform'])) as { rows: ContentionRow[]; count: number };
+    const out = await run(parseArgs(['--file', 'design'])) as { rows: ContentionRow[]; count: number };
     expect(out.count).toBe(1);
-    expect(out.rows[0]!.fileSlug).toBe('platform-design-system');
+    expect(out.rows[0]!.fileSlug).toBe('design-system');
   });
 
   it('--since <days> limits to the last N days (relative to real Date.now — a wide window keeps a 2026 fixture)', async () => {

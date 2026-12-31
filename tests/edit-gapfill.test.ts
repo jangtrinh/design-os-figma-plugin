@@ -364,10 +364,10 @@ describe('deletedPageLabel — a node count only when the baseline actually stor
 
 describe('baselineMissingNotice — one honest frame, never a whole-file "created" storm', () => {
   it('carries the baseline-missing marker, the file name, and the owner attribution', () => {
-    const frame = baselineMissingNotice('VSF - PCP', 'Cover');
+    const frame = baselineMissingNotice('Enterprise - Client', 'Cover');
     expect(frame.changedProps).toEqual(['baseline-missing']);
     expect(frame.op).toBe('updated');
-    expect(frame.nodeName).toBe('VSF - PCP');
+    expect(frame.nodeName).toBe('Enterprise - Client');
     expect(frame.page).toBe('Cover');
     expect(frame.actor).toBe('owner');
   });

@@ -36,7 +36,7 @@ export interface BaselinePage {
 
 /** WHICH file a baseline describes. Stamped into the value because the storage KEY cannot
  *  answer it: a file with no `fileKey` is keyed by a slug of its name, and two different
- *  files slug to one key ("VSF - PCP" and "VSF / PCP" both give `vsf-pcp`). */
+ *  files slug to one key ("Enterprise - Client" and "Enterprise / Client" both give `enterprise-client`). */
 export interface BaselineIdentity {
   /** `figma.fileKey` — null on any host without `enablePrivatePluginApi`. */
   fileKey: string | null;

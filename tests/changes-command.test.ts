@@ -115,9 +115,9 @@ describe('resolveFeedFile', () => {
   afterEach(() => { rmSync(dir, { recursive: true, force: true }); });
 
   it('no --file, exactly one feed on disk → resolves it', () => {
-    writeFileSync(join(dir, 'vsf-pcp.jsonl'), '');
+    writeFileSync(join(dir, 'enterprise-client.jsonl'), '');
     const resolved = resolveFeedFile(dir, undefined);
-    expect(resolved.slug).toBe('vsf-pcp');
+    expect(resolved.slug).toBe('enterprise-client');
   });
 
   it('no --file, zero feeds → an error, never a crash on a missing dir', () => {
@@ -125,44 +125,44 @@ describe('resolveFeedFile', () => {
   });
 
   it('no --file, multiple feeds → an error listing every feed that exists', () => {
-    writeFileSync(join(dir, 'vsf-pcp.jsonl'), '');
+    writeFileSync(join(dir, 'enterprise-client.jsonl'), '');
     writeFileSync(join(dir, 'platform-design-system.jsonl'), '');
     try {
       resolveFeedFile(dir, undefined);
       expect.unreachable();
     } catch (err) {
-      expect((err as CliError).message).toContain('vsf-pcp');
+      expect((err as CliError).message).toContain('enterprise-client');
       expect((err as CliError).message).toContain('platform-design-system');
     }
   });
 
   it('--file exact slug match (case-insensitive) wins outright', () => {
-    writeFileSync(join(dir, 'vsf-pcp.jsonl'), '');
-    expect(resolveFeedFile(dir, 'VSF-PCP').slug).toBe('vsf-pcp');
+    writeFileSync(join(dir, 'enterprise-client.jsonl'), '');
+    expect(resolveFeedFile(dir, 'Enterprise-Client').slug).toBe('enterprise-client');
   });
 
   it('--file substring match, unique, resolves', () => {
-    writeFileSync(join(dir, 'vsf-pcp.jsonl'), '');
+    writeFileSync(join(dir, 'enterprise-client.jsonl'), '');
     writeFileSync(join(dir, 'platform-design-system.jsonl'), '');
     expect(resolveFeedFile(dir, 'platform').slug).toBe('platform-design-system');
   });
 
   it('unknown --file lists the feeds that DO exist (the spec\'s courtesy)', () => {
-    writeFileSync(join(dir, 'vsf-pcp.jsonl'), '');
+    writeFileSync(join(dir, 'enterprise-client.jsonl'), '');
     writeFileSync(join(dir, 'platform-design-system.jsonl'), '');
     try {
       resolveFeedFile(dir, 'Nope');
       expect.unreachable();
     } catch (err) {
-      expect((err as CliError).message).toContain('vsf-pcp');
+      expect((err as CliError).message).toContain('enterprise-client');
       expect((err as CliError).message).toContain('platform-design-system');
     }
   });
 
   it('an ambiguous --file substring (matches more than one) errors rather than guessing', () => {
-    writeFileSync(join(dir, 'vsf-pcp.jsonl'), '');
-    writeFileSync(join(dir, 'vsf-pcp-2.jsonl'), '');
-    expect(() => resolveFeedFile(dir, 'vsf')).toThrow(CliError);
+    writeFileSync(join(dir, 'enterprise-client.jsonl'), '');
+    writeFileSync(join(dir, 'enterprise-client-2.jsonl'), '');
+    expect(() => resolveFeedFile(dir, 'enterprise')).toThrow(CliError);
   });
 });
 
@@ -240,7 +240,7 @@ describe('run — full envelope over a real fixture feed', () => {
       'NOT JSON', // malformed — must be skipped + counted, never fatal
       frame({ nodeId: 'c', ts: 300, actor: 'owner' }),
     ].map((l) => typeof l === 'string' ? l : JSON.stringify(l)).join('\n') + '\n';
-    writeFileSync(join(dir, 'changes', 'vsf-pcp.jsonl'), lines);
+    writeFileSync(join(dir, 'changes', 'enterprise-client.jsonl'), lines);
   });
   afterEach(() => {
     if (prevEnv === undefined) delete process.env['FIGMA_AGENT_CHANGES_DIR'];
@@ -253,8 +253,8 @@ describe('run — full envelope over a real fixture feed', () => {
       file: string; feedPath: string; since: number | null; counts: ActorCounts;
       changes: Array<{ sentence: string; nodeId: string }>; warnings?: number;
     };
-    expect(out.file).toBe('vsf-pcp');
-    expect(out.feedPath).toContain('vsf-pcp.jsonl');
+    expect(out.file).toBe('enterprise-client');
+    expect(out.feedPath).toContain('enterprise-client.jsonl');
     expect(out.since).toBeNull();
     expect(out.counts).toEqual({ owner: 2, agent: 1, ambiguous: 0, total: 3 });
     expect(out.warnings).toBe(1);
@@ -283,7 +283,7 @@ describe('run — full envelope over a real fixture feed', () => {
       await run(parseArgs(['--file', 'Nope']));
       expect.unreachable();
     } catch (err) {
-      expect((err as CliError).message).toContain('vsf-pcp');
+      expect((err as CliError).message).toContain('enterprise-client');
     }
   });
 
@@ -301,8 +301,8 @@ describe('run — fileName provenance (minor 9b)', () => {
     process.env['FIGMA_AGENT_CHANGES_DIR'] = dir;
     mkdirSync(join(dir, 'changes'), { recursive: true });
     writeFileSync(
-      join(dir, 'changes', 'vsf-pcp.jsonl'),
-      `${JSON.stringify(frame({ nodeId: 'a', fileName: 'VSF - PCP' }))}\n`,
+      join(dir, 'changes', 'enterprise-client.jsonl'),
+      `${JSON.stringify(frame({ nodeId: 'a', fileName: 'Enterprise - Client' }))}\n`,
     );
   });
   afterEach(() => {
@@ -313,7 +313,7 @@ describe('run — fileName provenance (minor 9b)', () => {
 
   it('each output entry carries the frame\'s own fileName', async () => {
     const out = await run(parseArgs([])) as { changes: Array<{ fileName: string | null }> };
-    expect(out.changes[0]!.fileName).toBe('VSF - PCP');
+    expect(out.changes[0]!.fileName).toBe('Enterprise - Client');
   });
 });
 
@@ -341,7 +341,7 @@ describe('run — designer intent reaches the agent verbatim', () => {
       frame({ nodeId: 'refused', ts: 300, changedProps: ['description'], intent: { intentReadError: 'node is not loaded' } }),
       frame({ nodeId: 'plain', ts: 400 }),
     ].map((l) => JSON.stringify(l)).join('\n') + '\n';
-    writeFileSync(join(dir, 'changes', 'vsf-pcp.jsonl'), lines);
+    writeFileSync(join(dir, 'changes', 'enterprise-client.jsonl'), lines);
   });
   afterEach(() => {
     if (prevEnv === undefined) delete process.env['FIGMA_AGENT_CHANGES_DIR'];
@@ -384,7 +384,7 @@ describe('run — a malformed intent is stripped, and the edit still reaches the
       }),
       JSON.stringify(frame({ nodeId: 'good', ts: 200 })),
     ].join('\n') + '\n';
-    writeFileSync(join(dir, 'changes', 'vsf-pcp.jsonl'), lines);
+    writeFileSync(join(dir, 'changes', 'enterprise-client.jsonl'), lines);
   });
   afterEach(() => {
     if (prevEnv === undefined) delete process.env['FIGMA_AGENT_CHANGES_DIR'];
@@ -422,7 +422,7 @@ describe('run — coalescedFrames reaches the agent, and a meaningless one is st
       JSON.stringify({ ...frame({ nodeId: 'bogus', ts: 200, changedProps: ['description'] }), coalescedFrames: 1 }),
       JSON.stringify(frame({ nodeId: 'plain', ts: 300 })),
     ].join('\n') + '\n';
-    writeFileSync(join(dir, 'changes', 'vsf-pcp.jsonl'), lines);
+    writeFileSync(join(dir, 'changes', 'enterprise-client.jsonl'), lines);
   });
   afterEach(() => {
     if (prevEnv === undefined) delete process.env['FIGMA_AGENT_CHANGES_DIR'];
@@ -445,7 +445,7 @@ describe('run — coalescedFrames reaches the agent, and a meaningless one is st
   });
 
   it('a feed with no folded frame at all reports no counter', async () => {
-    writeFileSync(join(dir, 'changes', 'vsf-pcp.jsonl'), `${JSON.stringify(frame({ nodeId: 'plain' }))}\n`);
+    writeFileSync(join(dir, 'changes', 'enterprise-client.jsonl'), `${JSON.stringify(frame({ nodeId: 'plain' }))}\n`);
     const out = await run(parseArgs([])) as { coalescedWarnings?: number };
     expect(out.coalescedWarnings).toBeUndefined();
   });

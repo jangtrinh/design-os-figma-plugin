@@ -5,7 +5,7 @@
 // binding — the round-trip carried the only thing that IS the data — yet the literal
 // colours differ (`r=0` original, `r=0.0392` rebuild) because the rebuild resolves the
 // variable in a different MODE. The diff scored a perfect round-trip as data loss. On
-// the DS that never fired (one mode); on VSF-PCP, which uses several, it would.
+// the DS that never fired (one mode); on an enterprise client file, which uses several, it would.
 //
 // The claim these tests defend is two-sided, and the second half is the load-bearing
 // one: a MATCHING binding makes the literal a projection, and NOTHING ELSE does. Every
