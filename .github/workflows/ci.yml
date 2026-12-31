@@ -41,6 +41,9 @@ jobs:
       - name: Check comment hygiene
         run: npm run lint:comments
 
+      - name: Install the Chromium build Playwright pins
+        run: npx playwright install --with-deps chromium
+
       - name: Test
         run: npm test
 
